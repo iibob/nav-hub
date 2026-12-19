@@ -1,5 +1,6 @@
 (function () {
   const DEFAULT_ICON = "icon.svg";
+  const NEW_TAB_KEY = "nav-hub.openInNewTab";
   let siteData = {};
   let navKeys = [];
   let currentKey = "";
@@ -20,6 +21,27 @@
   const modalSite = document.getElementById("modal-site");
   const saveReminder = document.getElementById("save-reminder");
   const editBanner = document.getElementById("edit-banner");
+
+  const newTabToggle = document.getElementById("open-in-new-tab");
+
+  try {
+    newTabToggle.checked = localStorage.getItem(NEW_TAB_KEY) === "true";
+  } catch {
+    // 浏览器禁用本地存储时，默认在当前页打开。
+  }
+
+  function setBookmarkTarget(tile) {
+    tile.target = newTabToggle.checked ? "_blank" : "_self";
+  }
+
+  newTabToggle.addEventListener("change", () => {
+    document.querySelectorAll("#grid .tile").forEach(setBookmarkTarget);
+    try {
+      localStorage.setItem(NEW_TAB_KEY, String(newTabToggle.checked));
+    } catch {
+      // 无法保存时，本次浏览仍可切换。
+    }
+  });
 
   async function loadData() {
     const params = new URLSearchParams(window.location.search);
@@ -95,6 +117,8 @@
       const tile = document.createElement("a");
       tile.className = "tile" + (isEditMode ? " edit-mode-tile" : "");
       tile.href = site.url;
+      tile.rel = "noopener";
+      setBookmarkTarget(tile);
       tile.dataset.idx = idx;
 
       const iconSrc = site.icon?.trim()
